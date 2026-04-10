@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant - Login</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://kit.fontawesome.com/024b9111fa.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container container">
+            <input type="checkbox" name="" id="">
+            <div class="hamburger-lines">
+                <span class="line line1"></span>
+                <span class="line line2"></span>
+                <span class="line line3"></span>
+            </div>
+            <ul class="menu-items">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#food">Category</a></li>
+                <li><a href="index.html#food-menu">Menu</a></li>
+                <li><a href="index.html#testimonials">Reviews</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="auth-nav"><a href="login.html">Login</a></li>
+            </ul>
+            <h1 class="logo"><i class="fa-solid fa-pizza-slice logo-icon"></i> RS <span> Restaurant</span></h1>
+        </div>
+    </nav>
+
+    <div class="login-page">
+        <div class="login-card">
+            <h2>Welcome Back</h2>
+            <p>Login to your account to continue</p>
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="login-email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="login-pw" placeholder="Password" required>
+                </div>
+                <div class="form-actions">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">Login</button>
+            </form>
+            <div class="signup-link">
+                Don't have an account? <a href="signup.html">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.querySelector('.login-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Logging in...';
+            btn.style.opacity = '0.8';
+            btn.style.cursor = 'not-allowed';
+            btn.disabled = true;
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-pw').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    alert('Successfully logged in! Welcome ' + data.user.name);
+                    localStorage.setItem('currentUser', data.user.name);
+                    window.location.href = 'index.html';
+                } else {
+                    alert('Error: ' + data.error);
+                    btn.innerHTML = 'Login';
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                alert('Failed to connect to server');
+                btn.innerHTML = 'Login';
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+                btn.disabled = false;
+            }
+        });
+    </script>
+    <script src="cart.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant - Cart</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://kit.fontawesome.com/024b9111fa.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container container">
+            <input type="checkbox" name="" id="">
+            <div class="hamburger-lines">
+                <span class="line line1"></span>
+                <span class="line line2"></span>
+                <span class="line line3"></span>
+            </div>
+            <ul class="menu-items">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#food">Category</a></li>
+                <li><a href="index.html#food-menu">Menu</a></li>
+                <li><a href="index.html#testimonials">Reviews</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+                <li id="auth-nav"><a href="login.html">Login</a></li>
+                <li><a href="cart.html" class="cart-nav"><i class="fa-solid fa-cart-shopping"></i> <span id="cart-count" class="cart-badge">0</span></a></li>
+            </ul>
+            <h1 class="logo"><i class="fa-solid fa-pizza-slice logo-icon"></i> RS <span> Restaurant</span></h1>
+        </div>
+    </nav>
+
+    <div class="cart-page">
+        <div class="container cart-container">
+            <h2>Your Shopping Cart</h2>
+            <div class="cart-content">
+                <div id="cart-items-container" class="cart-items">
+                    <!-- Items injected here by cart.js -->
+                </div>
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <hr>
+                    <div class="summary-details" style="font-size: 1.1rem; margin-bottom: 15px; font-weight: normal; color: #666;">
+                        <p>Subtotal:</p>
+                        <p>&#8377; <span id="cart-subtotal">0</span></p>
+                    </div>
+                    <div class="summary-details" style="font-size: 1.1rem; margin-bottom: 15px; font-weight: normal; color: #666;">
+                        <p>SGST & IGST <span style="font-size: 0.9rem; color: #999;">(18%)</span>:</p>
+                        <p>&#8377; <span id="cart-tax">0</span></p>
+                    </div>
+                    <hr>
+                    <div class="summary-details" style="font-size: 1.5rem; margin-top: 20px; color: #333;">
+                        <p>Total Amount:</p>
+                        <p class="total-price">&#8377; <span id="cart-total">0</span></p>
+                    </div>
+                    <button class="btn btn-primary checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal-overlay hidden">
+        <div class="modal-card" style="text-align: center;">
+            <span class="close-modal" onclick="closePayment()">&times;</span>
+            <h2>Secure Checkout</h2>
+            <p style="margin-bottom: 15px;">Total to Pay: &#8377; <span id="modal-total" style="color: #16a083;">0</span></p>
+
+            <div class="qr-code-section" style="margin: 20px 0;">
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 10px; font-weight: normal;">Scan to Pay via UPI apps</p>
+                <img id="payment-qr" src="" alt="Payment QR Code" style="border-radius: 10px; border: 1px solid #ddd; padding: 10px; width: 160px; height: 160px; background: white; margin: 0 auto; display: block;">
+            </div>
+
+            <div style="margin: 25px 0; color: #aaa; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px;">- Or Pay With Card -</div>
+
+            <form id="payment-form" onsubmit="processPayment(event)">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" placeholder="Cardholder Name (e.g. John Doe)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <input type="text" placeholder="Card Number (e.g. 4111 1111 1111 1111)" maxlength="19" required>
+                </div>
+                <div class="payment-row">
+                    <div class="input-group half">
+                        <i class="fa-solid fa-calendar"></i>
+                        <input type="text" id="expiry-date" placeholder="MM/YY" maxlength="5" required>
+                    </div>
+                    <div class="input-group half">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="text" placeholder="CVV" maxlength="3" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary login-btn" id="pay-btn" style="width: 100%; margin-top: 15px;">Pay Now</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+</body>
+</html>

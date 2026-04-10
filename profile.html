@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant - Profile</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://kit.fontawesome.com/024b9111fa.js" crossorigin="anonymous"></script>
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://i.postimg.cc/mgpwzmx9/about-photo.jpg') no-repeat center center/cover;
+            padding-top: 60px;
+        }
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #16a083;
+            color: white;
+            font-size: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+        }
+        .profile-card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container container">
+            <input type="checkbox" name="" id="">
+            <div class="hamburger-lines">
+                <span class="line line1"></span>
+                <span class="line line2"></span>
+                <span class="line line3"></span>
+            </div>
+            <ul class="menu-items">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#food">Category</a></li>
+                <li><a href="index.html#food-menu">Menu</a></li>
+                <li id="auth-nav"><a href="login.html">Login</a></li>
+                <li><a href="cart.html" class="cart-nav"><i class="fa-solid fa-cart-shopping"></i> <span id="cart-count" class="cart-badge">0</span></a></li>
+            </ul>
+            <h1 class="logo"><i class="fa-solid fa-pizza-slice logo-icon"></i> RS <span> Restaurant</span></h1>
+        </div>
+    </nav>
+
+    <div class="profile-page">
+        <div class="profile-card">
+            <div class="profile-img-container" style="position: relative; width: 100px; height: 100px; margin: 0 auto 20px auto; cursor: pointer; transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" onclick="document.getElementById('profile-upload').click()">
+                <div class="profile-img" id="profile-img-preview" style="margin: 0; overflow: hidden; position: relative;">
+                    <i class="fa-solid fa-user" id="default-user-icon"></i>
+                </div>
+                <div class="upload-overlay" style="position: absolute; bottom: 0; right: 0; background: #333; color: white; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.3); border: 2px solid white;">
+                    <i class="fa-solid fa-camera" style="font-size: 0.9rem;"></i>
+                </div>
+            </div>
+            <input type="file" id="profile-upload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+            <h2>My Profile</h2>
+            <form id="profile-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="prof-name" placeholder="Full Name" required>
+                </div>
+                <!-- Email field mocked as disabled for general architecture -->
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="prof-email" placeholder="Email Address" required readonly style="background:#f5f5f5; cursor:not-allowed;" title="Email cannot be changed">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="prof-password" placeholder="New Password (Optional)">
+                </div>
+                <button type="submit" class="btn btn-primary login-btn" style="margin-top: 20px;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = localStorage.getItem('currentUser');
+            if(!user) window.location.href = 'login.html';
+            
+            // Populate profile data
+            document.getElementById('prof-name').value = user;
+            document.getElementById('prof-email').value = user.toLowerCase().replace(/\s/g, '') + '@email.com'; 
+
+            // Load saved profile picture
+            const savedPic = localStorage.getItem('profilePic');
+            if(savedPic) {
+                document.getElementById('profile-img-preview').innerHTML = `<img src="${savedPic}" style="width: 100%; height: 100%; object-fit: cover;">`;
+            }
+        });
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Str = e.target.result;
+                    document.getElementById('profile-img-preview').innerHTML = `<img src="${base64Str}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                    localStorage.setItem('profilePic', base64Str);
+                    checkLoginState(); // Refresh navbar immediately 
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newName = document.getElementById('prof-name').value;
+            
+            // Save updated name to layout
+            localStorage.setItem('currentUser', newName); 
+            checkLoginState(); // Globally refresh navbar
+            
+            alert("Profile successfully updated!");
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Restaurant - Order Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://kit.fontawesome.com/024b9111fa.js" crossorigin="anonymous"></script>
+    <style>
+        .admin-page {
+            padding: 120px 20px 50px;
+            background-color: #f5f5f7;
+            min-height: 100vh;
+            display: none; /* Hidden until login */
+        }
+        .admin-login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://i.postimg.cc/mgpwzmx9/about-photo.jpg') no-repeat center center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        .login-card h2 { margin-bottom: 25px; color: #333; }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #16a083;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+        }
+        .admin-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .admin-header h2 {
+            font-size: 2.5rem;
+            color: #333;
+        }
+        .order-table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th {
+            background-color: #16a083;
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+        th:first-child { border-top-left-radius: 10px; }
+        th:last-child { border-top-right-radius: 10px; }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+            font-size: 1rem;
+        }
+        tr:hover td {
+            background-color: #fcfcfc;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: #e8f5f3;
+            color: #16a083;
+        }
+        .status-badge.delivered {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .total-cell {
+            font-weight: bold;
+            color: #333;
+        }
+        .refresh-btn {
+            background: #16a083;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .refresh-btn:hover { background: #117964; transform: translateY(-2px); }
+
+        /* Custom Checkbox */
+        .status-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #16a083;
+        }
+    </style>
+</head>
+<body>
+    <div id="login-overlay" class="admin-login-overlay">
+        <div class="login-card">
+            <h1 style="color: #16a083; margin-bottom: 10px;"><i class="fa-solid fa-pizza-slice"></i> Admin Panel</h1>
+            <p style="color: #666; margin-bottom: 25px;">Please verify your identity</p>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="admin-user" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="admin-pass" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary refresh-btn" style="width: 100%; margin-top: 10px;">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-container container" style="display: flex; justify-content: center; align-items: center; width: 100%;">
+            <h1 class="logo" style="position: static; font-size: 2.5rem; width: 100%; text-align: center;">
+                <i class="fa-solid fa-pizza-slice logo-icon"></i> RS <span> Restaurant</span>
+            </h1>
+        </div>
+    </nav>
+
+    <div id="admin-content" class="admin-page">
+        <div class="admin-container">
+            <div class="admin-header">
+                <div>
+                    <h2 style="margin-bottom: 5px;">Admin Dashboard</h2>
+                    <p style="color: #666; font-size: 1.1rem;"><i class="fa-solid fa-hand-sparkles" style="color: #16a083;"></i> Welcome back, Administrator!</p>
+                </div>
+                <div>
+                    <button class="refresh-btn" style="background: #444; margin-right: 10px;" onclick="adminLogout()">Logout</button>
+                    <button class="refresh-btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
+                </div>
+            </div>
+
+            <div class="order-table-container">
+                <table id="order-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Items Ordered</th>
+                            <th>Total</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="order-list">
+                        <!-- Orders inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="cart.js"></script>
+    <script>
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('admin-user').value;
+            const pass = document.getElementById('admin-pass').value;
+
+            if (user === 'admin' && pass === 'admin') {
+                sessionStorage.setItem('adminSession', 'true');
+                showDashboard();
+            } else {
+                alert("Invalid Credentials");
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('login-overlay').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+            loadOrders();
+        }
+
+        function adminLogout() {
+            sessionStorage.removeItem('adminSession');
+            location.reload();
+        }
+
+        async function toggleStatus(orderId, checkbox) {
+            const newStatus = checkbox.checked ? 'Delivered' : 'Processing';
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/update_order_status`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({ order_id: orderId, status: newStatus })
+                });
+                if (response.ok) {
+                    loadOrders(); // Refresh table to show green tone
+                }
+            } catch (err) {
+                alert("Failed to update status");
+                checkbox.checked = !checkbox.checked; // Revert
+            }
+        }
+
+        async function deleteOrder(orderId) {
+            if (confirm(`Are you sure you want to permanently delete order #${orderId}?`)) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/delete_order`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'ngrok-skip-browser-warning': 'true'
+                        },
+                        body: JSON.stringify({ order_id: orderId })
+                    });
+                    if (response.ok) {
+                        loadOrders();
+                    } else {
+                        alert("Error deleting order");
+                    }
+                } catch (err) {
+                    alert("Failed to connect to server");
+                }
+            }
+        }
+
+        async function loadOrders() {
+            const tbody = document.getElementById('order-list');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/get_orders`, {
+                    headers: { 'ngrok-skip-browser-warning': 'true' }
+                });
+                const orders = await response.json();
+                tbody.innerHTML = '';
+                
+                orders.forEach(order => {
+                    const itemsHtml = order.items.split(', ').join('<br>');
+                    const isDelivered = order.status === 'Delivered';
+                    const statusClass = isDelivered ? 'status-badge delivered' : 'status-badge';
+                    
+                    tbody.innerHTML += `
+                        <tr style="${isDelivered ? 'background-color: #f8fff9;' : ''}">
+                            <td><strong>#${order.id}</strong></td>
+                            <td>${order.username}</td>
+                            <td style="max-width:300px; line-height: 1.6;">${itemsHtml}</td>
+                            <td class="total-cell">&#8377; ${order.total_amount}</td>
+                            <td>${order.date}</td>
+                            <td><span class="${statusClass}">${order.status}</span></td>
+                            <td style="display: flex; gap: 15px; align-items: center; justify-content: center; min-height: 60px;">
+                                <input type="checkbox" class="status-checkbox" 
+                                       ${isDelivered ? 'checked' : ''} 
+                                       onchange="toggleStatus(${order.id}, this)"
+                                       title="Mark as Delivered">
+                                <button onclick="deleteOrder(${order.id})" style="background: none; border: none; color: #ff4757; cursor: pointer; font-size: 1.2rem;" title="Delete Order">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            } catch (err) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Error loading orders.</td></tr>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('adminSession') === 'true') {
+                showDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
+</body>
+</html>
